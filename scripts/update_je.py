@@ -7,10 +7,11 @@ OFFERS = "https://i18n.api.just-eat.io/consumeroffers/notifications/es"
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 H = {"User-Agent": UA, "Accept-Language": "es-ES,es;q=0.9", "Origin": "https://www.just-eat.es", "Referer": "https://www.just-eat.es/"}
 
-def get(url, tries=3):
+def get(url, tries=3, lang=None):
+    h = dict(H, **({"Accept-Language": lang} if lang else {}))
     for i in range(tries):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=H), timeout=40) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=40) as r:
                 return r.read().decode("utf-8")
         except Exception as e:
             if i == tries - 1: raise
@@ -48,7 +49,7 @@ def main(out_dir):
         ids = keep[i:i+10]
         q = "&".join(f"restaurantIds={x[0]}" for x in ids) + "&optionalProperties=offerMenuItems"
         try:
-            for o in json.loads(get(f"{OFFERS}?{q}")).get("offerNotifications", []):
+            for o in json.loads(get(f"{OFFERS}?{q}", lang="en-GB,en;q=0.9")).get("offerNotifications", []):
                 if o.get("offerType") == "StampCard" or o.get("consumerSegment") not in (None, "All"): continue
                 offers.setdefault(o["restaurantId"], []).append(o)
         except Exception as e:
