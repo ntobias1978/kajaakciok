@@ -14,7 +14,7 @@ H = {"User-Agent": UA, "Accept-Language": "es-ES,es;q=0.9", "Cookie": COOKIE}
 def get(url, tries=3):
     for i in range(tries):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=H), timeout=40) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=H), timeout=25) as r:
                 return r.geturl(), r.read().decode("utf-8")
         except Exception:
             if i == tries - 1: raise
@@ -78,7 +78,9 @@ def main(out_dir):
         except Exception as e: print("lista hiba", t, e, file=sys.stderr)
         time.sleep(0.3)
     print(f"{len(types)} típus, {len(allc)} akciós bolt a listákban", file=sys.stderr)
-    slugs = list(allc)
+    # Csak a kártyán is akciót hirdető boltok (Prime-only és első rendelés kedvezmény nem számít)
+    slugs = [k for k, v in allc.items() if v["banner"] and not re.search(r"prime|primer pedido|nuevos", v["banner"], re.I)]
+    print(f"{len(slugs)} bolt oldalát nézem meg", file=sys.stderr)
     with cf.ThreadPoolExecutor(4) as ex:
         res = dict(zip(slugs, ex.map(store, slugs)))
     rows = []
