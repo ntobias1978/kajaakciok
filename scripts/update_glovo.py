@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """Glovo akciók letöltése -> glovo.json. A szállítási címet a GLOVO_COOKIE környezeti változó adja
 (a glovo_delivery_address süti értéke, GitHub secretként tárolva, hogy a cím ne legyen nyilvános)."""
-import json, os, re, sys, html, time, datetime, urllib.request, urllib.error
+import json, os, re, sys, html, time, datetime, urllib.request, urllib.error, urllib.parse
 
 BASE = "https://glovoapp.com"
 LIST = BASE + "/es/es/madrid/categories/comida_1?promotions=PROMOTIONS"
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 COOKIE = os.environ.get("GLOVO_COOKIE", "").strip()
 if not COOKIE: sys.exit("Nincs GLOVO_COOKIE, a Glovo kimarad.")
-if not COOKIE.startswith("glovo_delivery_address="): COOKIE = "glovo_delivery_address=" + COOKIE
+# A Glovo a sütit kétszer URL-kódolva várja; bármilyen formában jön, ide normalizáljuk.
+_v = COOKIE.split("=", 1)[1] if COOKIE.startswith("glovo_delivery_address=") else COOKIE
+while not _v.startswith("{"): _v = urllib.parse.unquote(_v)
+COOKIE = "glovo_delivery_address=" + urllib.parse.quote(urllib.parse.quote(json.dumps(json.loads(_v), separators=(",", ":")), safe=""), safe="")
 H = {"User-Agent": UA, "Accept-Language": "es-ES,es;q=0.9", "Cookie": COOKIE}
 
 def get(url, tries=5):
