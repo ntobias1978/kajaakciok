@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Glovo akciók letöltése -> glovo.json. A szállítási címet a GLOVO_COOKIE környezeti változó adja
 (a glovo_delivery_address süti értéke, GitHub secretként tárolva, hogy a cím ne legyen nyilvános)."""
-import json, os, re, sys, html, time, datetime, urllib.request, concurrent.futures as cf
+import json, os, re, sys, html, time, datetime, urllib.request, urllib.error
 
 BASE = "https://glovoapp.com"
 LIST = BASE + "/es/es/madrid/categories/comida_1?promotions=PROMOTIONS"
@@ -11,14 +11,17 @@ if not COOKIE: sys.exit("Nincs GLOVO_COOKIE, a Glovo kimarad.")
 if not COOKIE.startswith("glovo_delivery_address="): COOKIE = "glovo_delivery_address=" + COOKIE
 H = {"User-Agent": UA, "Accept-Language": "es-ES,es;q=0.9", "Cookie": COOKIE}
 
-def get(url, tries=3):
+def get(url, tries=5):
     for i in range(tries):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=H), timeout=25) as r:
                 return r.geturl(), r.read().decode("utf-8")
+        except urllib.error.HTTPError as e:
+            if i == tries - 1 or e.code not in (403, 429, 500, 502, 503): raise
+            time.sleep(20 * (i + 1) if e.code in (403, 429) else 3)   # a Glovo sok kérés után korlátoz
         except Exception:
             if i == tries - 1: raise
-            time.sleep(2 + 3 * i)
+            time.sleep(3)
 
 def texts(fragment):
     return [html.unescape(t).strip() for t in re.findall(r">([^<>]+)<", fragment) if t.strip()]
@@ -32,7 +35,8 @@ def cards(page):
         promo = re.findall(r'data-style="promotion"[^>]*>([^<]+)<', body)
         rating = next((x for x in t if re.fullmatch(r"\d{1,3}%", x)), None)
         rev = next((x[1:-1] for x in t if re.fullmatch(r"\(.+\)", x)), "")
-        eta = next((x for x in t if re.search(r"\d+\s*-\s*\d+\s*min", x)), "")
+        m_eta = re.search(r"\d+\s*-\s*\d+\s*min", " ".join(t))
+        eta = m_eta.group(0) if m_eta else ""
         name = re.search(r"<h3[^>]*>(.*?)</h3>", body, re.S)
         out[slug] = {"name": html.unescape(re.sub("<[^>]+>", "", name.group(1))).strip() if name else slug,
                      "banner": html.unescape(promo[0]).strip() if promo else "", "rating": rating, "reviews": rev, "eta": eta}
@@ -63,7 +67,7 @@ def store(slug):
             if p.get("isPrime"): continue
             if p.get("type") == "TWO_FOR_ONE": d = [name, "2x1", price]
             elif p.get("type") == "PERCENTAGE_DISCOUNT" and p.get("price") is not None:
-                d = [name, f'-{p.get("percentage")}%', p["price"], price]
+                d = [name, f'-{round(p.get("percentage") or 0)}%', p["price"], price]
             else: continue
             k = (name, d[1])
             if k not in seen: seen.add(k); deals.append(d)
@@ -81,8 +85,9 @@ def main(out_dir):
     # Csak a kártyán is akciót hirdető boltok (Prime-only és első rendelés kedvezmény nem számít)
     slugs = [k for k, v in allc.items() if v["banner"] and not re.search(r"prime|primer pedido|nuevos", v["banner"], re.I)]
     print(f"{len(slugs)} bolt oldalát nézem meg", file=sys.stderr)
-    with cf.ThreadPoolExecutor(4) as ex:
-        res = dict(zip(slugs, ex.map(store, slugs)))
+    res = {}
+    for s in slugs:
+        res[s] = store(s); time.sleep(1.0)
     rows = []
     for s in slugs:
         x = res.get(s)
