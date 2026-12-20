@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kajaakciók</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="claude:search" content="Ételrendelő akciók összegzője: a házhozszállító platformok aktuális ajánlatait listázza, becsüli a valós megtakarítást a szállítási díjjal együtt, és kiszűri a gyanús, gyengén értékelt helyeket. Akció mértéke vagy kajatípus szerint rendezhető, létszám (hány főre) állítható. Telefonra optimalizált lista kártyákkal, deal-kereső jellegű app.">
+<meta name="theme-color" content="#d7261e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8ef,#17120e);--card:light-dark(#ffffff,#221b16);--ink:light-dark(#1d1a16,#f6eee4);--mute:light-dark(#6d6258,#b5a898);--line:light-dark(#eadfce,#3a3028);--red:light-dark(#d7261e,#ff5a4e);--mus:light-dark(#f2b134,#f2b134);--ok:light-dark(#1f7a3a,#5fd07f);--warn:light-dark(#a3530a,#f0a35a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--red);color:#fff;padding:16px 16px 14px}
+.hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.age{font-size:13px;font-weight:500;border-radius:999px;padding:4px 10px;background:#fff;color:#1d1a16}
+.age.old{background:var(--mus)}.age.stale{background:#1d1a16;color:#fff}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header .wrap{padding:0}
+h1{font-size:clamp(28px,6vw,46px);line-height:1.05;margin:0 0 4px;font-weight:800}
+header p{margin:0;opacity:.92;font-size:14px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
+.ctl{display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;margin-top:8px}.ctl>*{flex:none}
+.ctl.top{margin-top:0}#cat{flex:1 1 auto;min-width:0;max-width:260px}
+select,input[type=search]{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0 10px}
+select{padding:0 6px}
+label.tg{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;white-space:nowrap;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;font-size:15px}
+label.tg input{width:18px;height:18px;accent-color:var(--red)}
+.basket{display:flex;align-items:center;gap:8px;flex:1 1 220px;font-size:15px}
+.basket input{flex:1;accent-color:var(--red);height:44px}
+.basket b{min-width:3.2em}
+:focus-visible{outline:3px solid var(--mus);outline-offset:2px}
+.sum{color:var(--mute);font-size:14px;margin:14px 0 4px}
+h2{font-size:22px;margin:22px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:10px;margin-bottom:12px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-content:start;align-self:start;color:inherit;text-decoration:none}
+.nm{font-weight:700;font-size:17px;line-height:1.25}
+.pct{grid-row:span 2;text-align:end;font-weight:800;font-size:28px;line-height:1;color:var(--red)}
+.pct small{display:block;font-size:13px;font-weight:500;color:var(--mute);margin-top:4px}
+.meta{font-size:14px;color:var(--mute)}
+.deal{grid-column:1/-1;margin-top:6px;font-size:14px;display:flex;flex-wrap:wrap;gap:4px}
+.deal span{background:light-dark(#fdecea,#3a1f1b);color:var(--ink);border-radius:6px;padding:2px 7px}
+.deal span.best{background:var(--mus);color:#1d1a16;font-weight:500}
+.flag{grid-column:1/-1;font-size:13px;margin-top:4px}
+.flag.bad{color:var(--warn)}.flag.good{color:var(--ok)}
+.mw{grid-column:1/-1}
+.more{margin-top:6px;font-size:14px}
+.more:not([open])>:not(summary){display:none}
+.more summary{cursor:pointer;color:var(--red);font-weight:500;min-height:32px;display:flex;align-items:center}
+.more ul{margin:4px 0 8px;padding-inline-start:18px}.more li{margin:4px 0}.more li ul{margin:2px 0;color:var(--mute)}
+.more i{color:var(--ok);font-style:normal}
+.go{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:10px;background:var(--red);color:#fff;text-decoration:none;font-weight:500}
+.pl{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:1px 6px;vertical-align:2px}
+.pl.je{background:#ff8000;color:#fff}.pl.gl{background:#ffc244;color:#1d1a16}
+.go.gl{background:#00a082}
+.oth{grid-column:1/-1;font-size:13px;color:var(--mute);margin-top:4px}
+.empty{padding:40px 0;text-align:center;color:var(--mute)}
+main>details{margin:24px 0 40px;color:var(--mute);font-size:14px}main>details summary{padding:12px 0;cursor:pointer}
+@media(min-width:900px){.ctls{display:flex;gap:6px}.ctls .ctl{margin-top:0}}
+main>details p{max-width:70ch}
+@media(prefers-reduced-motion:no-preference){.c{transition:border-color .15s}}
+@media(max-width:600px){.bar{position:static}.pct{font-size:24px}.nm{font-size:16px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="hd"><h1>Mai kajaakciók</h1><span id="age" class="age"></span></div>
+<p id="sub">Betöltés…</p>
+</div></header>
+<div class="bar"><div class="wrap">
+<div class="ctls"><div class="ctl top"><select id="cat" aria-label="Kajatípus"></select><label class="tg"><input type="checkbox" id="all"> Minden akció</label></div>
+<div class="ctl">
+<select id="b" aria-label="Hányan esztek?"><option value="13">1 fő</option><option value="26">2 fő</option><option value="39" selected>3 fő</option><option value="52">4 fő</option><option value="65">5 fő</option><option value="78">6 fő</option></select>
+<select id="sort" aria-label="Rendezés">
+<option value="pct">Legjobb akció</option>
+<option value="eur">Legtöbb €</option>
+<option value="type">Típus szerint</option>
+<option value="rating">Értékelés</option>
+<option value="dist">Távolság</option>
+</select>
+<select id="plat" aria-label="Platform"><option value="">Mindkettő</option><option value="je">Just Eat</option><option value="gl">Glovo</option></select>
+</div>
+</div>
+</div></div>
+<main class="wrap">
+<div class="sum" id="sum"></div>
+<div id="list"></div>
+<details><summary>Hogyan számol?</summary>
+<p>A „hány főre” választó egy átlagos rendelést feltételez: kb. 13 € kaja fejenként (főétel + köret vagy ital), így 3 főnél kb. 39 €. Minden helynél erre a rendelésre becsüli, mennyit spórolsz a legjobb akcióval, és ezt elosztja a kosár + szállítási díj összegével. Így egy 2x1 hiába hangzik jól, ha 4,99 € a szállítás.</p>
+<p>Ahol ismert, melyik termék akciós és mennyibe kerül, a valódi árakkal számol, és csak olyan terméket vesz figyelembe, ami belefér a beállított kosárba. Egy termék kedvezménye legfeljebb a kosár akció szerinti %-a lehet (2x1-nél legfeljebb a fele), így a felfújt "eredeti ár" nem torzít. Ahol nincs termékszintű adat: kijelölt termékekre adott X% ≈ a kosár 40%-án, 2x1 ≈ 30–35%, 2. darab féláron ≈ 15%, ajándék ≈ 2,50 €.</p>
+<p>"Tényleg megéri": legalább 15% becsült valós kedvezmény, legalább 4,0 csillag és 30 értékelés. Sok gyengén értékelt "ghost kitchen" állandó 2x1-gyel dolgozik, ott az alapár jellemzően fel van húzva, ezeket a szűrő kiszedi.</p>
+<p>Glovo: a szállítási díj a címedre szól, a Glovo ehhez még kis szervizdíjat is felszámolhat. Az „első rendelés” és a „csak Prime” akciókat nem számoljuk, mert azok nálatok nem élnek. Ha ugyanaz az étterem mindkét platformon fent van, a kártya megmutatja, hol jobb.</p>
+<p>Nyitvatartás és akciók a frissítés pillanatára igazak, rendelés előtt nézd meg az appban.</p>
+</details>
+</main>
+<script>
+{
+const CATS=[["Burger","hamburguesas americana bbq sandwiches bocadillos"],["Pizza & olasz","pizza italiana"],["Sushi & japán","japonesa sushi"],["Kínai & ázsiai","china asiatica tailandesa"],["Indiai","india halal medio-oriente"],["Mexikói","mexicana tex-mex"],["Csirke & grill","pollo asador"],["Kebab & arab","turca kebab arabe"],["Poke & egészséges","poke hawaiana comida-sana sin-gluten vegetariana saludable vegana"],["Latin-amerikai","venezolana sudamericana peruana argentina empanadas brasilena latina"],["Spanyol","espanola tapas casera cocina-mediterránea mediterranea comida-casera"],["Reggeli & édes","desayuno reposteria panadería panaderia dulces brunch te-y-cafe snacks"],["Bolt & ital","alimentación tiendas bebidas otros-tipos"]];
+const catOf=c=>{const l=c.split('|');for(const[n,k]of CATS)if(k.split(' ').some(x=>l.includes(x)))return n;const u=l.find(x=>x&&!/^(lo-mas-top|almuerzo|alta-cocina|gourmet|internacional|otros-tipos)$/.test(x));return u?u[0].toUpperCase()+u.slice(1).replace(/-/g,' '):'Egyéb'};
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const eur=n=>n.toFixed(2).replace('.',',')+' €';
+const $=i=>document.getElementById(i);
+let D=null,R=[],cat='Mind';
+const st={};try{Object.assign(st,JSON.parse(localStorage.getItem('kaja2')||'{}'))}catch(e){}
+if(st.b)$('b').value=st.b;if(st.sort)$('sort').value=st.sort;if(st.real===false)$('all').checked=true;if(st.cat)cat=st.cat;
+const n2=x=>(+x).toFixed(2).replace('.',',')+' €';
+const clean=t=>String(t||'').replace(/[^\p{L}\p{N}\s%&,.()+\-:'/]/gu,'').replace(/\s+/g,' ').trim();
+function catFrom(d){let m=d.match(/Buy two from (.+?), get cheapest/i);if(m)return clean(m[1]);m=d.match(/\d+% off (.+)$/i);if(m&&!/selected items/i.test(m[1]))return clean(m[1]);return''}
+function hu(o,B){
+  const[t,p,minC,d,cnt,top]=o;const min=minC/100;const its=(top||[]).filter(x=>x[0]!=='#cat');const more=Math.max(0,(cnt||0)-its.length);
+  const cat=catFrom(d);const okMin=!min||B>=min;let txt='',lines=[],v=0;
+  if(t==='Percent'){txt=`${p}% kedvezmény a teljes rendelésből`+(min?`, ha legalább ${n2(min)}-t rendelsz`:'');v=okMin?B*p/100:0}
+  else if(t==='Bogof'){txt=its.length?`2x1: ${its[0][0]}`+(its.length+more>1?` és még ${its.length+more-1} termék`:''):`2x1 a kijelölt termékekre`;
+    lines=its.map(i=>`${i[0]}: 2 db ${n2(i[1]*2)} helyett ${n2(i[1])}`);const f=its.filter(i=>i[1]<=B);v=its.length?(f.length?Math.min(Math.max(...f.map(i=>i[1])),B/2):more?B*.15:0):B*.35}
+  else if(t==='BogofMixMatch'){const half=p<100;txt=(half?'A második termék félárú':'2x1: kettőt választasz, az olcsóbbik ingyen van')+(cat?` („${cat}” kínálatból)`:its.length?' a kijelölt termékekből':'');
+    lines=its.map(i=>`${i[0]}: ${n2(i[1])}`);const f=its.filter(i=>i[1]<=B);v=its.length?(f.length?Math.min(Math.max(...f.map(i=>i[1]))*(half?.5:1),B/2):more?B*.15:0):B*(half?.15:.3)}
+  else if(t==='ItemLevelDiscount'){const eur=d.match(/([\d,]+)\s*€ off/);
+    if(eur){txt=`${eur[1]} € kedvezmény kijelölt termékekre`;v=+eur[1].replace(',','.')}
+    else{const prod=!its.length&&cat;txt=`${p}% kedvezmény`+(prod?`: ${cat}`:its.length===1&&!more?`: ${its[0][0]}`:cat?` („${cat}”)`:' kijelölt termékekre');
+      lines=its.map(i=>`${i[0]}: ${n2(i[1])} helyett ${n2(i[2])}`);const f=its.filter(i=>i[2]<=B);v=its.length?(f.length?Math.min(Math.max(...f.map(i=>i[1]-i[2])),B*p/100):more?B*.2*p/100:0):B*.4*p/100}}
+  else if(t==='FreeItem'){const m=d.match(/free: (.+?)(?: when|, with|$)/i);const nm=its.length?its.map(i=>i[0]).join(' / '):m?clean(m[1]):'egy termék';
+    txt=`Ajándék ${its.length>1?'(választható)':''}: ${nm}`+(its.length?` (${n2(Math.max(...its.map(i=>i[1])))} értékben)`:'')+(min?`, ${n2(min)} feletti rendelésnél`:'');
+    v=okMin?(its.length?Math.max(...its.map(i=>i[1])):2.5):0}
+  if(more>0&&lines.length)lines.push(`+ még ${more} termék`);
+  return{t,txt:txt.replace(/\s+:/,':'),lines,v,need:!okMin?min:0};
+}
+function legacy(t,d,B){
+  const p=+((d.match(/(\d+)\s*%/)||[])[1]||0),from=+((d.match(/partir de (\d+)/)||[])[1]||0);
+  let v=0;if(t==='Percent')v=from&&B<from?0:B*p/100;else if(t==='ItemLevelDiscount'){const e=d.match(/([\d,]+)\s*€/);v=e?+e[1].replace(',','.'):B*.4*p/100}else if(t==='Bogof')v=B*.35;else if(t==='BogofMixMatch')v=/2da/.test(d)?B*.15:B*.3;else if(t==='FreeItem')v=2.5;
+  return{t,txt:d,lines:[],v,need:from&&B<from?from:0};
+}
+let DET={},G=null;
+const norm=n=>String(n).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'').replace(/madrid|alcala\d*|mad\d*$/g,'');
+const revN=r=>{r=String(r||'');return /k/.test(r)?parseFloat(r)*1000:parseInt(r)||0};
+function gOffers(g){
+  const o=[];const m=(g.banners||'').match(/-(\d+)% a partir de (\d+)/);if(m)o.push(['Percent',+m[1],+m[2]*100,g.banners,0,[]]);
+  const bo=g.deals.filter(x=>/^\dx\d$/.test(x[1])),pc=g.deals.filter(x=>/%/.test(x[1]));
+  if(bo.length)o.push(['Bogof',100,0,'2x1',bo.length,bo.map(x=>[x[0],x[2],0])]);
+  if(pc.length){const mx=Math.max(...pc.map(x=>parseInt(x[1].slice(1))));o.push(['ItemLevelDiscount',mx,0,'',pc.length,pc.filter(x=>x[3]).map(x=>[x[0],x[3],x[2]])])}
+  return o;
+}
+function finish(o,deals,B){
+  deals.sort((a,b)=>b.v-a.v);const best=deals[0]||{txt:'',v:0,lines:[],need:0};
+  const basket=Math.max(B,(o.minOrder||0)/100);
+  const lf=o.lowFee;const fee=(lf&&basket*100>=lf[1]?lf[0]:o.fee)/100;
+  const pct=best.v/(basket+fee)*100;
+  return{...o,deals,best,fee,basket,pct,save:best.v,cat:catOf(o.cuisines),real:pct>=15&&o.trusted};
+}
+function calc(){
+  const B=+$('b').value;
+  const je=D.rows.map(a=>{const o={};D.fields.forEach((f,i)=>o[f]=a[i]);return o}).map(o=>{
+    const det=DET[o.slug];
+    const deals=det&&det.length?det.map(x=>hu(x,B)):o.deals.split('^').map(s=>{const[t,d]=s.split('~');return legacy(t,d||'',B)});
+    return finish({...o,plat:'je',lowFee:D.lowFee[o.slug],trusted:o.rating>=4&&o.reviews>=30,shady:o.rating<3.5||o.reviews<15,
+      rtxt:'★ '+(o.rating?o.rating.toFixed(1):'–')+' ('+o.reviews+')',url:`https://www.just-eat.es/restaurants-${encodeURIComponent(o.slug)}/menu`},deals,B);
+  });
+  const gl=(G?G.rows:[]).map(a=>{const o={};G.fields.forEach((f,i)=>o[f.split('[')[0]]=a[i]);return o}).map(o=>{
+    const rv=revN(o.reviews);
+    return finish({name:o.name,slug:o.slug,cuisines:o.cuisines,plat:'gl',fee:Math.round((o.fee||0)*100),minOrder:0,openNow:o.openNow,eta:o.eta,distM:null,
+      rating:o.ratingPct/20,reviews:rv,trusted:o.ratingPct>=90&&rv>=30,shady:o.ratingPct<85||rv<15,
+      rtxt:(o.ratingPct?o.ratingPct+'% elégedett':'új hely')+(o.reviews?' ('+o.reviews+')':''),url:`https://glovoapp.com/es/es/madrid/stores/${encodeURIComponent(o.slug)}`},gOffers(o).map(x=>hu(x,B)),B);
+  });
+  R=[...je,...gl];
+  const by={};R.forEach(r=>(by[norm(r.name)]=by[norm(r.name)]||[]).push(r));
+  R.forEach(r=>{const other=(by[norm(r.name)]||[]).filter(x=>x.plat!==r.plat).sort((a,b)=>b.pct-a.pct)[0];r.other=other||null});
+}
+function card(r){
+  const li=d=>`<li><b>${esc(d.txt)}</b>${d.v?` <i>≈ ${esc(n2(d.v))} spórolás</i>`:d.need?` <i>(${esc(n2(d.need))} alatt nem él)</i>`:''}${d.lines.length?`<ul>${d.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:''}</li>`;
+  const t=r.opensAt?new Date(r.opensAt+'+01:00'):null;
+  const open=r.plat==='gl'?(r.openNow?(r.eta||''):'most zárva'):r.openNow?'':(t?'nyit '+t.toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Madrid'}):'');
+  const pn=r.plat==='gl'?'Glovo':'Just Eat';
+  const oth=r.other?`<div class="oth">${r.other.plat==='gl'?'Glovón':'Just Eaten'} is fent van: ${Math.round(r.other.pct)}% (${esc(r.other.best.txt.slice(0,70))}) ${r.other.pct>r.pct+3?'<b>– ott jobb</b>':r.pct>r.other.pct+3?'– itt jobb':'– kb. ugyanannyi'}</div>`:'';
+  let flag='';
+  if(r.real)flag=`<div class="flag good">Megéri: ~${Math.round(r.save)} € spórolás egy ~${Math.round(r.basket)} €-s rendelésen, ${r.fee?eur(r.fee)+' szállítással':'ingyen szállítással'}</div>`;
+  else if(r.shady)flag=`<div class="flag bad">Gyanús: kevés vagy gyenge értékelés, az akció lehet felárazott alapárból</div>`;
+  else if(r.best.need&&!r.save)flag=`<div class="flag bad">A legjobb akció csak ${eur(r.best.need)} felett él</div>`;
+  return `<article class="c">
+<div class="nm"><span class="pl ${r.plat}">${pn}</span> ${esc(r.name)}</div>
+<div class="pct">${Math.round(r.pct)}%<small>${eur(r.save)}</small></div>
+<div class="meta">${esc(r.cat)} · ${esc(r.rtxt)}${r.distM!=null?' · '+(r.distM/1000).toFixed(1)+' km':''} · ${r.fee?eur(r.fee):'ingyen'} szállítás${r.minOrder?' · min. '+eur(r.minOrder/100):''}${open?' · '+esc(open):''}</div>
+<div class="deal"><span class="best">${esc(r.best.txt)}</span></div>${flag}${oth}
+<div class="mw"><details class="more"><summary>Mit ad pontosan? (${r.deals.length} akció)</summary><ul>${r.deals.map(li).join('')}</ul>
+<a class="go ${r.plat}" href="${esc(r.url)}" target="_blank" rel="noopener">Megnyitás: ${pn} →</a></details></div></article>`;
+}
+function render(){
+  const B=+$('b').value;
+  try{localStorage.setItem('kaja2',JSON.stringify({b:B,sort:$('sort').value,real:!$('all').checked,cat}))}catch(e){}
+  calc();
+  let P=R.filter(r=>($('all').checked||r.real)&&(!$('plat').value||r.plat===$('plat').value));
+  {const best={};P.forEach(r=>{const k=$('plat').value?r.plat+norm(r.name):norm(r.name),o=best[k];if(!o||r.pct>o.pct||(r.pct===o.pct&&(r.plat==='gl'&&o.plat==='je'||(r.distM??9e9)<(o.distM??9e9))))best[k]=r});P=Object.values(best)}
+  const counts={};P.forEach(r=>counts[r.cat]=(counts[r.cat]||0)+1);
+  const known=CATS.map(c=>c[0]);const names=['Mind',...known,...Object.keys(counts).filter(n=>!known.includes(n)&&n!=='Egyéb').sort(),'Egyéb'].filter(n=>n==='Mind'||counts[n]);
+  if(!names.includes(cat))cat='Mind';
+  $('cat').innerHTML=names.map(n=>`<option value="${esc(n)}"${n===cat?' selected':''}>${n==='Mind'?'Minden típus':esc(n)+' ('+counts[n]+')'}</option>`).join('');
+  const s=$('sort').value;
+  let L=P.filter(r=>cat==='Mind'||r.cat===cat);
+  const by={pct:(a,b)=>Math.round(b.pct)-Math.round(a.pct)||b.rating-a.rating,eur:(a,b)=>b.save-a.save,rating:(a,b)=>b.rating-a.rating||b.reviews-a.reviews,dist:(a,b)=>(a.distM??9e9)-(b.distM??9e9),type:(a,b)=>a.cat.localeCompare(b.cat,'hu')||b.pct-a.pct};
+  L.sort(by[s]);
+  $('sum').textContent=`${L.length} találat · ${R.length} akciós hely (${R.filter(r=>r.plat==='je').length} Just Eat, ${R.filter(r=>r.plat==='gl').length} Glovo) · ${B/13} főre kb. ${B} € kajával számolva`;
+  if(!L.length){$('list').innerHTML='<div class="empty">Nincs találat ezekkel a szűrőkkel.</div>';return}
+  if(s==='type'){const g={};L.forEach(r=>(g[r.cat]=g[r.cat]||[]).push(r));$('list').innerHTML=Object.keys(g).map(k=>`<h2>${esc(k)}</h2><div class="grid">${g[k].map(card).join('')}</div>`).join('')}
+  else $('list').innerHTML=`<div class="grid">${L.map(card).join('')}</div>`;
+}
+$('cat').addEventListener('change',e=>{cat=e.target.value;render()});
+['sort','all','b','plat'].forEach(i=>$(i).addEventListener('input',render));
+addEventListener('claude:export',e=>e.detail.setRows('#list',R.filter(r=>r.real).map(r=>({Hely:r.name,Típus:r.cat,'Becsült kedvezmény':Math.round(r.pct)+'%',Platform:r.plat==='gl'?'Glovo':'Just Eat',Akció:r.best.txt,Értékelés:r.rating,Szállítás:eur(r.fee)}))));
+Promise.all([fetch('data.json').then(r=>r.json()),fetch('details.json').then(r=>r.json()).catch(()=>({})),fetch('glovo.json').then(r=>r.json()).catch(()=>null)]).then(([d,det,g])=>{D=d;DET=det;G=g;
+  const u=new Date(d.updated);
+  const hrs=(Date.now()-new Date(d.updated))/36e5;const ag=$('age');ag.textContent=hrs<1?'friss adat':hrs<24?Math.round(hrs)+' órás adat':Math.round(hrs/24)+' napos adat';ag.className='age'+(hrs>72?' stale':hrs>12?' old':'');ag.title='Frissítéshez írj Claude-nak: „frissítsd”';
+  const f=x=>new Date(x).toLocaleString('hu-HU',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Madrid'});$('sub').textContent=`Just Eat + Glovo · Madrid 28017 · frissítve ${f(d.updated)}${g?'':' (Glovo nélkül)'} · madridi idő`;
+  render()}).catch(()=>{$('sub').textContent='Az adatok nem töltődtek be.'});
+if('serviceWorker'in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
