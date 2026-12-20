@@ -1,0 +1,22 @@
+name: probe-glovo
+on:
+  push:
+    paths: ['.github/workflows/probe-glovo.yml']
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          python3 - <<'PY'
+          import json, re, urllib.request, urllib.parse
+          UA="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+          sol={"latitude":40.4168,"longitude":-3.7038,"cityCode":"MAD","countryCode":"ES","cityName":"Madrid","text":"Sol","details":"","isVerified":True,"postalCode":None}
+          def t(label, cookie):
+              h=urllib.request.urlopen(urllib.request.Request("https://glovoapp.com/es/es/madrid/stores/shino-madrid",headers={"User-Agent":UA,"Cookie":cookie})).read().decode()
+              m=re.findall(r'latitude\\":([\d.-]+),\\"longitude\\":([\d.-]+)',h)
+              print("EREDMENY", label, len(h), m[:1])
+          j=json.dumps(sol,separators=(",",":"))
+          t("nincs", "x=1")
+          t("sol1x", "glovo_delivery_address="+urllib.parse.quote(j,safe=""))
+          t("sol2x", "glovo_delivery_address="+urllib.parse.quote(urllib.parse.quote(j,safe=""),safe=""))
+          PY
