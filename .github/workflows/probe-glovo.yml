@@ -1,17 +1,15 @@
 name: probe-glovo
 on:
   push:
-    paths: ['.github/workflows/probe-glovo.yml']
+    paths: ['.github/workflows/probe-glovo.yml', 'scripts/update_glovo.py']
 jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - run: |
-          UA='Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
-          # Próba egy általános belvárosi ponttal (Puerta del Sol)
-          C='glovo_delivery_address=%7B%22latitude%22%3A40.4168%2C%22longitude%22%3A-3.7038%2C%22cityCode%22%3A%22MAD%22%2C%22countryCode%22%3A%22ES%22%2C%22cityName%22%3A%22Madrid%22%2C%22text%22%3A%22Puerta%20del%20Sol%22%2C%22details%22%3A%22%22%2C%22isVerified%22%3Atrue%2C%22postalCode%22%3Anull%7D'
-          for u in "https://glovoapp.com/es/es/madrid/categories/comida_1?promotions=PROMOTIONS" "https://glovoapp.com/es/es/madrid/stores/vips-madrid1" "https://glovoapp.com/es/es/madrid/stores/burgers-and-wings-madrid"; do
-            r=$(curl -s -L -A "$UA" -H "Cookie: $C" -H 'Accept-Language: es-ES' -o /tmp/o -w '%{http_code} %{url_effective}' "$u"); echo "== $r $(wc -c </tmp/o)"
-            echo "stores: $(grep -o 'href="/es/es/madrid/stores/[^"]*' /tmp/o | sort -u | wc -l)  2x1: $(grep -o '2x1' /tmp/o | wc -l)  fee: $(grep -o 'deliveryFeeInfo' /tmp/o | wc -l)"
-            grep -o 'Introduce tu dirección' /tmp/o | head -1
-          done
+      - uses: actions/checkout@v4
+      - name: Glovo szkript teszt (általános belvárosi pont, nem mentjük)
+        env:
+          GLOVO_COOKIE: '%7B%22latitude%22%3A40.4168%2C%22longitude%22%3A-3.7038%2C%22cityCode%22%3A%22MAD%22%2C%22countryCode%22%3A%22ES%22%2C%22cityName%22%3A%22Madrid%22%2C%22text%22%3A%22Puerta%20del%20Sol%22%2C%22details%22%3A%22%22%2C%22isVerified%22%3Atrue%2C%22postalCode%22%3Anull%7D'
+        run: |
+          mkdir out && python3 scripts/update_glovo.py out
+          python3 -c "import json;g=json.load(open('out/glovo.json'));print(len(g['rows']));[print(json.dumps(r,ensure_ascii=False)[:300]) for r in g['rows'][:5]]"
