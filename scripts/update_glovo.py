@@ -35,7 +35,7 @@ def cards(page):
         promo = re.findall(r'data-style="promotion"[^>]*>([^<]+)<', body)
         rating = next((x for x in t if re.fullmatch(r"\d{1,3}%", x)), None)
         rev = next((x[1:-1] for x in t if re.fullmatch(r"\(.+\)", x)), "")
-        m_eta = re.search(r"\d+\s*-\s*\d+\s*min", " ".join(t))
+        m_eta = re.search(r"\d+\s*[-–]\s*\d+\s*(?:min|′|')", " ".join(t))
         eta = m_eta.group(0) if m_eta else ""
         name = re.search(r"<h3[^>]*>(.*?)</h3>", body, re.S)
         out[slug] = {"name": html.unescape(re.sub("<[^>]+>", "", name.group(1))).strip() if name else slug,

@@ -18,7 +18,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
 header{background:var(--red);color:#fff;padding:16px 16px 14px}
 .hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
-.age{font-size:13px;font-weight:500;border-radius:999px;padding:4px 10px;background:#fff;color:#1d1a16}
+.hr{display:flex;gap:6px}.upd{text-decoration:none}.age{font-size:13px;font-weight:500;border-radius:999px;padding:4px 10px;background:#fff;color:#1d1a16}
 .age.old{background:var(--mus)}.age.stale{background:#1d1a16;color:#fff}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
 header .wrap{padding:0}
@@ -69,7 +69,7 @@ main>details p{max-width:70ch}
 </head>
 <body>
 <header><div class="wrap">
-<div class="hd"><h1>Mai kajaakciók</h1><span id="age" class="age"></span></div>
+<div class="hd"><h1>Mai kajaakciók</h1><div class="hr"><span id="age" class="age"></span><a class="age upd" href="https://github.com/ntobias1978/kajaakciok/actions/workflows/update.yml" target="_blank" rel="noopener" title="GitHubon: Run workflow → Run workflow. Kb. 5-10 perc múlva újratöltve friss az adat.">↻ Frissítés</a></div></div>
 <p id="sub">Betöltés…</p>
 </div></header>
 <div class="bar"><div class="wrap">
