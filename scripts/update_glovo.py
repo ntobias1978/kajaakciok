@@ -25,10 +25,9 @@ def texts(fragment):
 
 def cards(page):
     out = {}
-    parts = re.split(r'<a data-testid="store-card" href="/es/es/madrid/stores/', page)[1:]
-    for p in parts:
-        slug = p.split('"', 1)[0]
-        body = p.split("</a>", 1)[0]
+    for m in re.finditer(r'<a [^>]*data-testid="store-card"[^>]*href="/es/es/madrid/stores/([^"?]+)', page):
+        slug = m.group(1)
+        body = page[m.end():].split("</a>", 1)[0]
         t = texts(body)
         promo = re.findall(r'data-style="promotion"[^>]*>([^<]+)<', body)
         rating = next((x for x in t if re.fullmatch(r"\d{1,3}%", x)), None)
